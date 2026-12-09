@@ -4,13 +4,14 @@ AWS CDK (TypeScript) で AWS Step Functions のステートマシンを定義す
 
 ## 構成
 
-| パス                                 | 内容                                                           |
-| ------------------------------------ | -------------------------------------------------------------- |
-| `bin/stepfunctions-example.ts`       | CDK アプリのエントリポイント。cdk-nag (AwsSolutions) を適用    |
-| `lib/stepfunctions-example-stack.ts` | スタック定義 (ステートマシン + CloudWatch Logs)                |
-| `test/stepfunctions-example.test.ts` | スナップショットテスト・アサーションテスト                     |
-| `test/cdk-nag.test.ts`               | cdk-nag の違反がないことを確認するテスト                       |
-| `.github/workflows/`                 | GitHub Actions (CI / prod デプロイ / prod 向け PR の cdk diff) |
+| パス                                 | 内容                                                               |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| `bin/stepfunctions-example.ts`       | CDK アプリのエントリポイント。cdk-nag (AwsSolutions) を適用        |
+| `lib/stepfunctions-example-stack.ts` | スタック定義 (ステートマシン + CloudWatch Logs)                    |
+| `test/stepfunctions-example.test.ts` | スナップショットテスト・アサーションテスト                         |
+| `test/cdk-nag.test.ts`               | cdk-nag の違反がないことを確認するテスト                           |
+| `test/teststate/`                    | Step Functions の TestState API でステートを単体テストするサンプル |
+| `.github/workflows/`                 | GitHub Actions (CI / prod デプロイ / prod 向け PR の cdk diff)     |
 
 ## 開発コマンド
 
@@ -22,9 +23,34 @@ AWS CDK (TypeScript) で AWS Step Functions のステートマシンを定義す
 | `npm test`                        | テスト実行                                      |
 | `npm run test:update`             | スナップショットの更新 (意図した変更のときのみ) |
 | `npm run test:coverage`           | カバレッジ付きテスト                            |
+| `npm run test:teststate`          | TestState API を使ったテスト (下記参照)         |
 | `npm run synth`                   | `cdk synth` (cdk-nag の検査もここで実行される)  |
 | `npm run check`                   | lint → build → test → synth を一括実行          |
 | `npx cdk diff` / `npx cdk deploy` | 差分確認 / デプロイ                             |
+
+## TestState API によるテスト
+
+`test/teststate/state-machine.teststate.test.ts` は、CDK で合成したステートマシン定義をそのまま
+[TestState API](https://docs.aws.amazon.com/step-functions/latest/dg/test-state-isolation.html) に渡し、
+`stateName` で指定したステートを 1 つずつ実行するサンプルです。
+
+- Task ステート (Athena / CloudWatch Logs) は `mock` で応答やエラーを差し替えるため、実際のサービスは呼ばれません
+- ステート間で受け渡す変数 (`$queryExecutionId`, `$attempt` など) は `variables` で与えます
+- 実際に API を呼ぶので通常の `npm test` からは除外しており、`npm run test:teststate` で実行します
+
+実 AWS で実行する場合は、`states:TestState` を呼べる認証情報を設定してから実行します。
+
+```sh
+npm run test:teststate
+```
+
+AWS Emulator で実行する場合は、エミュレータの接続設定を読み込み、CA 証明書を Node.js に信頼させて実行します。
+(エミュレータは JSONata の正規表現リテラルを評価しないため、`ValidateInput` のテストはスキップされます)
+
+```sh
+source ~/.aws/emulator/9297.env
+NODE_EXTRA_CA_CERTS=$AWS_CA_BUNDLE npm run test:teststate
+```
 
 ## cdk-nag
 
