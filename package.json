@@ -22,17 +22,17 @@
     "cdk": "cdk"
   },
   "devDependencies": {
-    "@aws-sdk/client-sfn": "^3.1187.0",
-    "@biomejs/biome": "^2.6.4",
-    "@swc/core": "^1.15.0",
+    "@aws-sdk/client-sfn": "^3.1194.0",
+    "@biomejs/biome": "^2.6.11",
+    "@swc/core": "^1.16.31",
     "@swc/jest": "^0.2.39",
     "@types/jest": "^30",
-    "@types/node": "^24.10.1",
+    "@types/node": "^26.6.12",
     "aws-cdk": "2.1147.0",
     "cdk-nag": "^3.0.2",
     "jest": "^30",
-    "tsx": "^4.23.0",
-    "typescript": "~7.0.2"
+    "tsx": "^4.23.16",
+    "typescript": "~7.1.2"
   },
   "dependencies": {
     "aws-cdk-lib": "^2.275.0",
